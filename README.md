@@ -42,19 +42,20 @@ Notebook `analysis/` gom dữ liệu đã làm sạch thành `dataset/NhomXX_Du_
 
 | Biến | Vai trò | Định nghĩa | Đơn vị |
 | --- | --- | --- | --- |
-| `Monetary` | X | Tổng chi tiêu lịch sử | GBP |
-| `Frequency` | X | Số hóa đơn khác nhau | hóa đơn |
+| `Monetary` | X | Tổng chi tiêu lịch sử, đã trừ hàng hủy | GBP |
+| `Frequency` | X | Số hóa đơn khác nhau (không tính hóa đơn đã hủy hết) | hóa đơn |
 | `Recency` | X | Số ngày từ lần mua cuối đến mốc (có phần lẻ) | ngày |
 | `Tenure` | X | Số ngày từ lần mua đầu đến mốc (có phần lẻ) | ngày |
 | `Products` | X | Số mã hàng khác nhau | mã hàng |
 | `IsUK` | X | Quốc gia phổ biến trong lịch sử là United Kingdom | 0/1 |
-| `FutureSpend` | y | Chi tiêu từ 01/06 đến trước 01/09/2011; khách không mua nhận 0 | GBP |
+| `FutureSpend` | y | Chi tiêu từ 01/06 đến trước 01/09/2011, đã trừ hàng hủy; khách không mua nhận 0 | GBP |
 | `Split` | Phép chia | `train` (70%) hoặc `test` (30%), `random_state = 42` | |
 
 ### Lưu ý chất lượng dữ liệu và mô hình hóa
 
 - **Dữ liệu khuyết:** trang UCI ghi không khuyết, nhưng file thực tế thiếu `CustomerID` ở 24,927% số dòng và thiếu `Description` ở 1.454 dòng. Không điền `CustomerID` vì đây là mã định danh.
-- **Giao dịch ngoài phạm vi:** hóa đơn hủy, `Quantity`/`UnitPrice` không dương và mã phí/dịch vụ (`POST`, `M`, `C2`, ...) bị loại; mục tiêu là chi tiêu mua hàng dương, không phải doanh thu thuần.
+- **Hóa đơn hủy:** mỗi dòng hủy (`InvoiceNo` bắt đầu bằng `C`) được ghép với dòng mua gốc (cùng khách, cùng mã hàng, lập trước lúc hủy) và số lượng hủy được trừ khỏi dòng mua đó, vì hàng đã hủy không phải chi tiêu thật. X chỉ trừ các đơn hủy trước mốc 01/06/2011 để không dùng thông tin tương lai. Dòng hủy không tìm thấy dòng mua khớp (khoảng 1.050 dòng, khoảng 22.700 GBP, phần lớn vì đơn mua nằm trước 12/2010) bị bỏ qua.
+- **Giao dịch ngoài phạm vi:** `Quantity`/`UnitPrice` không dương và mã phí/dịch vụ (`POST`, `M`, `C2`, ...) bị loại.
 - **Dòng trùng:** 5.268 dòng trùng toàn bộ 8 cột được loại như một giả định làm sạch, có kiểm tra độ nhạy bằng phương án giữ trùng.
 - **Rò rỉ dữ liệu:** X chỉ dùng giao dịch trước mốc; y chỉ dùng giao dịch trong cửa sổ mục tiêu. EDA liên quan y, chọn biến, chuẩn hóa và chọn mô hình chỉ dùng tập train.
 - **Phân phối lệch:** hơn một nửa số khách có y = 0 và y lệch phải mạnh; RMSE bị chi phối bởi một số khách mua sỉ, nên báo cáo thêm MAE và trung vị sai số.
@@ -64,10 +65,10 @@ Notebook `analysis/` gom dữ liệu đã làm sạch thành `dataset/NhomXX_Du_
 | Notebook | Phase | Nội dung |
 | --- | --- | --- |
 | `analysis/NhomXX_Phan_tich.ipynb` | 1. Thu thập và hiểu dữ liệu | Nạp dữ liệu, kiểm tra cấu trúc, kiểm kê vấn đề |
-| | 2. Tiền xử lý | Giá trị khuyết (kể cả ký hiệu ẩn), lọc tuần tự có nhật ký, định dạng, tạo bảng khách hàng, chia train/test, chuẩn hóa, xuất dữ liệu |
+| | 2. Tiền xử lý | Giá trị khuyết (kể cả ký hiệu ẩn), lọc tuần tự có nhật ký, ghép hóa đơn hủy với đơn gốc, định dạng, tạo bảng khách hàng, chia train/test, chuẩn hóa, xuất dữ liệu |
 | | 3. EDA (train) | Thống kê mô tả, ngoại lệ IQR, trực quan, Pearson + p-value, gom nhóm/pivot, ANOVA; chọn biến quan trọng |
 | `predict/NhomXX_Du_doan.ipynb` | 4. Chuẩn bị dữ liệu cho mô hình | Biến đầu vào từng mô hình, tương quan giữa các biến |
-| | 5. Mô hình hóa | SLR, MLR, đa thức, Pipeline, over/underfitting theo bậc, Ridge + Grid Search; chọn bằng CV 5 fold |
+| | 5. Mô hình hóa | SLR, MLR, đa thức, Pipeline, over/underfitting theo bậc, Ridge + Grid Search; chọn bằng CV 5 fold theo quy tắc một sai số chuẩn (mô hình ít hệ số nhất trong nhóm tốt ngang nhau) |
 | | 6. Đánh giá | MSE, RMSE, MAE, R², RSE, RAE trên test; biểu đồ chẩn đoán; kiểm tra dự đoán hợp lý; sai số theo nhóm |
 | | 7. Diễn giải và mở rộng | Fit lại trên toàn bộ dữ liệu, kiểm tra trên quý kế tiếp, kiểm tra độ nhạy giữ dòng trùng, demo |
 
