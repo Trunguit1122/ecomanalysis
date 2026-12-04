@@ -65,9 +65,9 @@ Notebook `analysis/` gom dữ liệu đã làm sạch thành `dataset/NhomXX_Du_
 | Notebook | Phase | Nội dung |
 | --- | --- | --- |
 | `analysis/NhomXX_Phan_tich.ipynb` | 1. Thu thập và hiểu dữ liệu | Nạp dữ liệu, kiểm tra cấu trúc, kiểm kê vấn đề |
-| | 2. Tiền xử lý | Giá trị khuyết (kể cả ký hiệu ẩn), lọc tuần tự có nhật ký, ghép hóa đơn hủy với đơn gốc, định dạng, tạo bảng khách hàng, chia train/test, chuẩn hóa, xuất dữ liệu |
+| | 2. Tiền xử lý | Giá trị khuyết (kể cả ký hiệu ẩn), lọc tuần tự có nhật ký, ghép hóa đơn hủy với đơn gốc, kiểm tra các dòng bị loại (không khôi phục được CustomerID, không mất đơn thật), xu hướng chi tiêu cả năm theo tháng, sản phẩm và nhóm khách, định dạng, tạo bảng khách hàng, chia train/test, chuẩn hóa, xuất dữ liệu |
 | | 3. EDA (train) | Thống kê mô tả, ngoại lệ IQR, trực quan, Pearson + p-value, gom nhóm/pivot, ANOVA; chọn biến quan trọng |
-| `predict/NhomXX_Du_doan.ipynb` | 4. Chuẩn bị dữ liệu cho mô hình | Biến đầu vào từng mô hình, tương quan giữa các biến |
+| `predict/NhomXX_Du_doan.ipynb` | 4. Chuẩn bị dữ liệu cho mô hình | Biến đầu vào từng mô hình, heatmap tương quan giữa các biến |
 | | 5. Mô hình hóa | SLR, MLR, đa thức, Pipeline, over/underfitting theo bậc, Ridge + Grid Search; chọn bằng CV 5 fold theo quy tắc một sai số chuẩn (mô hình ít hệ số nhất trong nhóm tốt ngang nhau) |
 | | 6. Đánh giá | MSE, RMSE, MAE, R², RSE, RAE trên test; biểu đồ chẩn đoán; kiểm tra dự đoán hợp lý; sai số theo nhóm |
 | | 7. Diễn giải và mở rộng | Fit lại trên toàn bộ dữ liệu, kiểm tra trên quý kế tiếp, kiểm tra độ nhạy giữ dòng trùng, demo |
@@ -104,7 +104,7 @@ ecomanalysis/
     |-- NhomXX_Online_Retail.xlsx           # Dữ liệu gốc UCI, giữ nguyên byte
     |-- NhomXX_Du_lieu_mo_hinh.csv          # Bảng khách hàng (do analysis tạo)
     `-- NhomXX_Ket_qua/                     # Kết quả do hai notebook tạo (không đưa lên git)
-        |-- figures/                        # 01–06 từ analysis, 07–12 từ predict
+        |-- figures/                        # 00–06 từ analysis, 07–13 từ predict
         |-- cleaning_audit.csv, raw_missing.csv, descriptive_train.csv, pearson_train.csv
         |-- customers_keep_duplicates.csv   # Bảng khách khi giữ dòng trùng (kiểm tra độ nhạy)
         |-- customers_next_quarter.csv      # Bảng khách quý kế tiếp (kiểm tra ngoài thời gian)
