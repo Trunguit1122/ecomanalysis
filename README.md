@@ -64,7 +64,7 @@ Notebook `analysis/` tạo `dataset/NhomXX_Du_lieu_mo_hinh.csv`. Mỗi dòng là
 - **Hóa đơn hủy:** mỗi dòng hủy được ghép với dòng mua gốc (cùng khách, cùng mã hàng, lập trước lúc hủy) và số lượng hủy được trừ khỏi dòng mua đó. X chỉ trừ các đơn hủy đã xảy ra trước mốc để không dùng thông tin tương lai.
 - **Giao dịch ngoài phạm vi:** `Quantity`/`UnitPrice` không dương (đều không phải đơn mua của khách) và mã phí/dịch vụ (`POST`, `M`, `AMAZONFEE`, ...) bị loại; 5.268 dòng trùng toàn bộ 8 cột bị loại.
 - **Rò rỉ dữ liệu:** X chỉ dùng giao dịch trước mốc; EDA liên quan y, chọn biến, chuẩn hóa và chọn mô hình chỉ dùng tập train của W1. Các tháng 09–11/2011 không dùng khi chọn và đánh giá mô hình.
-- **Phân phối lệch:** khoảng một nửa số khách có y = 0 và y lệch phải mạnh; RMSE bị chi phối bởi vài khách sỉ, nên báo cáo thêm MAE và WAPE.
+- **Phân phối lệch và ngoại lai:** khoảng một nửa số khách có y = 0 và y lệch phải mạnh. Theo quy tắc IQR, khoảng 9,5% khách là ngoại lai (khách thật mua nhiều lần, không phải lỗi dữ liệu) nhưng nắm hơn một nửa chi tiêu; RMSE và R² bị nhóm này chi phối, nên báo cáo thêm MAE, WAPE và sai số riêng cho khách thường. Bỏ ngoại lai hoặc lấy log đã được thử và không tốt hơn.
 - **Mùa vụ:** dữ liệu chỉ có 1 năm nên mô hình không học được mùa vụ. Tổng dự đoán cho giai đoạn sau 09/12/2011 (sau Giáng sinh) nhiều khả năng cao hơn thực tế; kết quả phù hợp để xếp hạng khách hơn là dự báo tổng doanh thu.
 
 ## Quy trình
@@ -76,7 +76,7 @@ Notebook `analysis/` tạo `dataset/NhomXX_Du_lieu_mo_hinh.csv`. Mỗi dòng là
 | | 3. EDA (train W1) | Thống kê mô tả, phân phối, Pearson + p-value, ANOVA; chọn biến quan trọng |
 | `predict/NhomXX_Du_doan.ipynb` | 4. Chuẩn bị dữ liệu cho mô hình | Biến đầu vào từng mô hình, tương quan giữa các biến |
 | | 5. Mô hình hóa | SLR, MLR, đa thức, Pipeline, over/underfitting theo bậc, Ridge + Grid Search; chọn bằng CV 5 fold theo quy tắc một sai số chuẩn |
-| | 6. Đánh giá | MSE, RMSE, MAE, R², RSE, RAE trên test; biểu đồ chẩn đoán; độ chính xác khi N = 1…6 tháng |
+| | 6. Đánh giá | MSE, RMSE, MAE, R², RSE, RAE trên test; biểu đồ chẩn đoán; độ chính xác khi N = 1…6 tháng; khách ngoại lai (IQR) và thử cách xử lý |
 | | 7. Dự đoán tương lai | Fit lại trên W1 + W2; hàm `du_doan(N)`; so sánh với cùng kỳ năm trước |
 
 ## Cách chạy
@@ -90,7 +90,7 @@ python -m jupyter lab
 
 Chạy lần lượt từ đầu đến cuối, **notebook `analysis/` trước**, sau đó `predict/`. Notebook predict báo lỗi rõ ràng nếu chưa có các file do analysis tạo.
 
-Dự đoán cho số tháng khác: trong notebook predict, đổi `N_THANG` (Step 25) hoặc gọi `du_doan(N)` với N bất kỳ > 0. Với N ≤ 6, hàm in kèm sai số đo được; với N > 6, hàm in cảnh báo.
+Dự đoán cho số tháng khác: trong notebook predict, đổi `N_THANG` (Step 26) hoặc gọi `du_doan(N)` với N bất kỳ > 0. Với N ≤ 6, hàm in kèm sai số đo được; với N > 6, hàm in cảnh báo.
 
 Notebook tìm dữ liệu ở thư mục hiện tại hoặc ở `../dataset`, nên chạy được theo hai cách đặt file:
 
@@ -113,11 +113,12 @@ ecomanalysis/
     |-- NhomXX_Online_Retail.xlsx           # Dữ liệu gốc UCI, giữ nguyên byte
     |-- NhomXX_Du_lieu_mo_hinh.csv          # Bảng khách hàng theo cửa sổ W1/W2/F (do analysis tạo)
     `-- NhomXX_Ket_qua/                     # Kết quả do hai notebook tạo (không đưa lên git)
-        |-- figures/                        # 01–13 từ analysis, 14–22 từ predict
+        |-- figures/                        # 01–13 từ analysis, 14–23 từ predict
         |-- cleaning_audit.csv, pearson_train.csv
         |-- analysis_summary.json           # Tóm tắt Phase 1–3, biến được chọn; đầu vào cho predict
         |-- degree_curve.csv, ridge_grid.csv, model_selection.csv, test_metrics.csv
         |-- accuracy_by_months.csv          # Độ chính xác theo N = 1…6 tháng
+        |-- outlier_treatments.csv, outlier_segments.csv  # Khách ngoại lai: cách xử lý (CV) và sai số theo nhóm (test)
         `-- summary.json                    # Tóm tắt toàn bộ kết quả
 ```
 
