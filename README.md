@@ -78,7 +78,7 @@ Notebook `analysis/` tạo `dataset/Nhom02_Du_lieu_mo_hinh.csv`. Mỗi dòng là
 | | 5. Mô hình hóa | SLR, MLR, đa thức, Pipeline, over/underfitting theo bậc, Ridge + Grid Search; chọn bằng CV 5 fold theo quy tắc một sai số chuẩn |
 | | 6. Đánh giá | MSE, RMSE, MAE, R², RSE, RAE trên test; biểu đồ chẩn đoán; độ chính xác khi N = 1…6 tháng; khách ngoại lai (IQR) và thử cách xử lý |
 | | 7. Dự đoán tương lai | Fit lại trên W1 + W2; hàm `du_doan(N)`; so sánh với cùng kỳ năm trước |
-| | Bổ sung cho báo cáo | Step 27: kiểm tra sau khi chọn mô hình (so với M/6 trên W1 và W2, khách vượt tập train, chặn dự đoán âm, xếp hạng khách); Step 28: ghép các hình notebook đã lưu thành 6 hình của báo cáo (dựa vào `figures/panels.json`) |
+| | Bổ sung cho báo cáo | Step 27: kiểm tra sau khi chọn mô hình (so với M/6 trên W1 và W2, khách vượt tập train, chặn dự đoán âm, xếp hạng khách); Step 28: ghép các hình notebook đã lưu thành Hình 2–6 của thân bài và Hình PL1–PL7 của phụ lục (dựa vào `figures/panels.json`) |
 
 ## Cách chạy
 
@@ -122,7 +122,7 @@ ecomanalysis/
         |-- outlier_treatments.csv, outlier_segments.csv  # Khách ngoại lai: cách xử lý (CV) và sai số theo nhóm (test)
         |-- summary.json                    # Tóm tắt toàn bộ kết quả
         |-- report_numbers.csv              # Các con số dùng trong báo cáo (Step 27)
-        `-- report_figures/                 # Hình 1–6 của báo cáo, ghép từ figures/ (Step 28)
+        `-- report_figures/                 # Hình 1–6 và PL1–PL7 của báo cáo, ghép từ figures/ (Step 28)
 ```
 
 Báo cáo, slide và hướng dẫn nội bộ được nộp riêng theo yêu cầu môn học, không lưu trong repo này.
