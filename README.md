@@ -38,7 +38,7 @@ Bộ dữ liệu [Online Retail](https://archive.ics.uci.edu/dataset/352/online+
 
 ### Bảng khách hàng dùng cho mô hình
 
-Notebook `analysis/` tạo `dataset/NhomXX_Du_lieu_mo_hinh.csv`. Mỗi dòng là một khách trong một **cửa sổ thời gian** (cột `Window`); X luôn tính từ 6 tháng trước mốc, y từ 3 tháng ngay sau mốc.
+Notebook `analysis/` tạo `dataset/Nhom02_Du_lieu_mo_hinh.csv`. Mỗi dòng là một khách trong một **cửa sổ thời gian** (cột `Window`); X luôn tính từ 6 tháng trước mốc, y từ 3 tháng ngay sau mốc.
 
 | Cửa sổ | Lịch sử (X) | y | Số khách | Dùng để |
 | --- | --- | --- | --- | --- |
@@ -71,20 +71,21 @@ Notebook `analysis/` tạo `dataset/NhomXX_Du_lieu_mo_hinh.csv`. Mỗi dòng là
 
 | Notebook | Phase | Nội dung |
 | --- | --- | --- |
-| `analysis/NhomXX_Phan_tich.ipynb` | 1. Thu thập và hiểu dữ liệu | Tổng quan; biểu đồ ô khuyết, số giá trị khác nhau, khoảng thời gian, phạm vi giá trị; quốc gia (top 10 + Khác = 100%) |
+| `analysis/Nhom02_Phan_tich.ipynb` | 1. Thu thập và hiểu dữ liệu | Tổng quan; biểu đồ ô khuyết, số giá trị khác nhau, khoảng thời gian, phạm vi giá trị; quốc gia (top 10 + Khác = 100%) |
 | | 2. Tiền xử lý | Giá trị khuyết, lọc tuần tự, ghép hóa đơn hủy; bức tranh bán hàng (doanh thu và tỷ lệ hủy theo tháng, sản phẩm theo tháng, phân tích hủy, nhóm khách); tạo bảng khách theo cửa sổ W1/W2/F, chia train/test, chuẩn hóa, xuất dữ liệu |
 | | 3. EDA (train W1) | Thống kê mô tả, phân phối, Pearson + p-value, ANOVA; chọn biến quan trọng |
-| `predict/NhomXX_Du_doan.ipynb` | 4. Chuẩn bị dữ liệu cho mô hình | Biến đầu vào từng mô hình, tương quan giữa các biến |
+| `predict/Nhom02_Du_doan.ipynb` | 4. Chuẩn bị dữ liệu cho mô hình | Biến đầu vào từng mô hình, tương quan giữa các biến |
 | | 5. Mô hình hóa | SLR, MLR, đa thức, Pipeline, over/underfitting theo bậc, Ridge + Grid Search; chọn bằng CV 5 fold theo quy tắc một sai số chuẩn |
 | | 6. Đánh giá | MSE, RMSE, MAE, R², RSE, RAE trên test; biểu đồ chẩn đoán; độ chính xác khi N = 1…6 tháng; khách ngoại lai (IQR) và thử cách xử lý |
 | | 7. Dự đoán tương lai | Fit lại trên W1 + W2; hàm `du_doan(N)`; so sánh với cùng kỳ năm trước |
+| | Bổ sung cho báo cáo | Step 27: kiểm tra sau khi chọn mô hình (so với M/6 trên W1 và W2, khách vượt tập train, chặn dự đoán âm, xếp hạng khách); Step 28: ghép các hình notebook đã lưu thành 6 hình của báo cáo (dựa vào `figures/panels.json`) |
 
 ## Cách chạy
 
 Dùng Python 3.12. Cài thư viện và JupyterLab (hoặc dùng VS Code có hỗ trợ notebook):
 
 ```bash
-python -m pip install -r NhomXX_Requirements.txt jupyterlab
+python -m pip install -r Nhom02_Requirements.txt jupyterlab
 python -m jupyter lab
 ```
 
@@ -97,29 +98,31 @@ Notebook tìm dữ liệu ở thư mục hiện tại hoặc ở `../dataset`, n
 - **Cấu trúc repo:** giữ nguyên các thư mục như bên dưới.
 - **Nộp từng file:** đặt hai notebook và `Nhom*_Online_Retail.xlsx` chung một thư mục.
 
-Kết quả luôn được ghi vào thư mục `Nhom*_Ket_qua/` cạnh file dữ liệu. Tiền tố nhóm lấy theo tên file dữ liệu, nên đổi `NhomXX` thành tên nhóm thực tế (ví dụ `Nhom18`) không phải sửa code. Thư mục làm việc của kernel phải là thư mục chứa notebook (mặc định của JupyterLab và VS Code).
+Kết quả luôn được ghi vào thư mục `Nhom*_Ket_qua/` cạnh file dữ liệu. Tiền tố nhóm (`Nhom02`) lấy theo tên file dữ liệu, nên đổi tên file thì không phải sửa code. Thư mục làm việc của kernel phải là thư mục chứa notebook (mặc định của JupyterLab và VS Code).
 
 ## Cấu trúc thư mục
 
 ```text
 ecomanalysis/
 |-- README.md
-|-- NhomXX_Requirements.txt                 # Phiên bản thư viện đã dùng để chạy
+|-- Nhom02_Requirements.txt                 # Phiên bản thư viện đã dùng để chạy
 |-- analysis/
-|   `-- NhomXX_Phan_tich.ipynb              # Phase 1–3: hiểu dữ liệu, tiền xử lý, EDA
+|   `-- Nhom02_Phan_tich.ipynb              # Phase 1–3: hiểu dữ liệu, tiền xử lý, EDA
 |-- predict/
-|   `-- NhomXX_Du_doan.ipynb                # Phase 4–7: mô hình hóa, đánh giá, dự đoán N tháng tới
+|   `-- Nhom02_Du_doan.ipynb                # Phase 4–7: mô hình hóa, đánh giá, dự đoán N tháng tới
 `-- dataset/
-    |-- NhomXX_Online_Retail.xlsx           # Dữ liệu gốc UCI, giữ nguyên byte
-    |-- NhomXX_Du_lieu_mo_hinh.csv          # Bảng khách hàng theo cửa sổ W1/W2/F (do analysis tạo)
-    `-- NhomXX_Ket_qua/                     # Kết quả do hai notebook tạo (không đưa lên git)
+    |-- Nhom02_Online_Retail.xlsx           # Dữ liệu gốc UCI, giữ nguyên byte
+    |-- Nhom02_Du_lieu_mo_hinh.csv          # Bảng khách hàng theo cửa sổ W1/W2/F (do analysis tạo)
+    `-- Nhom02_Ket_qua/                     # Kết quả do hai notebook tạo (không đưa lên git)
         |-- figures/                        # 01–13 từ analysis, 14–23 từ predict
         |-- cleaning_audit.csv, pearson_train.csv
         |-- analysis_summary.json           # Tóm tắt Phase 1–3, biến được chọn; đầu vào cho predict
         |-- degree_curve.csv, ridge_grid.csv, model_selection.csv, test_metrics.csv
         |-- accuracy_by_months.csv          # Độ chính xác theo N = 1…6 tháng
         |-- outlier_treatments.csv, outlier_segments.csv  # Khách ngoại lai: cách xử lý (CV) và sai số theo nhóm (test)
-        `-- summary.json                    # Tóm tắt toàn bộ kết quả
+        |-- summary.json                    # Tóm tắt toàn bộ kết quả
+        |-- report_numbers.csv              # Các con số dùng trong báo cáo (Step 27)
+        `-- report_figures/                 # Hình 1–6 của báo cáo, ghép từ figures/ (Step 28)
 ```
 
 Báo cáo, slide và hướng dẫn nội bộ được nộp riêng theo yêu cầu môn học, không lưu trong repo này.
